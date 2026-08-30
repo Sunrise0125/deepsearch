@@ -1,0 +1,186 @@
+# ScholarSpace 全栈 Docker Compose。
+#
+# 服务清单:
+#   postgres  关系数据库，存储全部业务表
+#   redis     缓存搜索结果、Session、限流
+#   qdrant    向量库，存储论文 chunk embedding（Section-aware RAG）
+#   minio     对象存储，存储原始 PDF 和解析产物
+#   backend   FastAPI 后端，依赖上述服务
+#
+# 启动方式:
+#   首次: docker compose up -d postgres redis qdrant minio
+#         然后进入 backend 执行 python -m scripts.init_db
+#   日常: docker compose up -d   （含 backend）
+#
+# 数据持久化:
+#   各服务数据卷挂载到 ./data 下，便于备份和清理。
+
+services:
+  # ========== 数据层 ==========
+  postgres:
+    image: postgres:16
+    container_name: scholar_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: scholar
+      POSTGRES_PASSWORD: scholar
+      POSTGRES_DB: scholar_space
+      TZ: Asia/Shanghai
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready 探活，编排据此判断 postgres 是否就绪
+      test: ["CMD-SHELL", "pg_isready -U scholar -d scholar_space"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7
+    container_name: scholar_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - ./data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: scholar_qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"   # HTTP API
+      - "6334:6334"   # gRPC
+    volumes:
+      - ./data/qdrant:/qdrant/storage
+    healthcheck:
+      # qdrant 提供 /healthz 端点
+      test: ["CMD-SHELL", "bash -c ': > /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    container_name: scholar_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123
+    ports:
+      - "9002:9000"   # S3 API
+      - "9003:9001"   # 控制台
+    volumes:
+      - ./data/minio:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ========== 应用层 ==========
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: scholar_backend
+    restart: unless-stopped
+    # 容器内通过服务名访问其他容器，覆盖 settings 默认的 localhost
+    environment:
+      ENV: dev
+      DEBUG: "true"
+      DATABASE_URL: postgresql+psycopg://scholar:scholar@postgres:5432/scholar_space
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minio
+      MINIO_SECRET_KEY: minio123
+      DEV_BYPASS_AUTH: "true"
+      TZ: Asia/Shanghai
+    ports:
+      - "8001:8000"
+    volumes:
+      # 开发期挂载源码，修改即生效（--reload 热重载）
+      - ./backend:/app
+      # 日志 & PDF 本地存储卷（容器内路径与 settings.PDF_LOCAL_DIR 对齐）
+      - ./backend/logs:/app/logs
+      - ./backend/storage:/app/storage
+    # 启动顺序：先建表 + 种子 + dev 用户/workspace，再 uvicorn --reload
+    # main.py lifespan 会内嵌 Worker 协程消费异步任务（单机单容器部署足够）。
+    command: >
+      /bin/sh -c "
+        echo '[entrypoint] 1/3 init_db: 建表 + 种子 venue 数据...' &&
+        python -m scripts.init_db &&
+        echo '[entrypoint] 2/3 seed_data --dev: 注入开发用户与 Demo Workspace...' &&
+        python -m scripts.seed_data --dev &&
+        echo '[entrypoint] 3/3 启动 uvicorn（--reload，内嵌 Worker）...' &&
+        exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      "
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  # ========== 可选：独立 Worker 服务 ==========
+  # 当 backend 水平扩展多实例时，推荐把 Worker 拆出为独立部署，避免
+  # 重复 XGROUP CREATE 等并发问题。开发/单实例场景可注释掉整段。
+  # 默认不启动（profiles: worker）：docker compose --profile worker up -d 才启用。
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: scholar_worker
+    restart: unless-stopped
+    profiles:
+      - worker
+    environment:
+      ENV: dev
+      DATABASE_URL: postgresql+psycopg://scholar:scholar@postgres:5432/scholar_space
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minio
+      MINIO_SECRET_KEY: minio123
+      TZ: Asia/Shanghai
+    volumes:
+      - ./backend:/app
+      - ./backend/logs:/app/logs
+      - ./backend/storage:/app/storage
+    command: >
+      /bin/sh -c "
+        echo '[worker] 等待数据库就绪...' &&
+        python -c \"from app.core.database import engine; from sqlalchemy import text;
+          import time;
+          ok=False
+          for _ in range(24):
+            try:
+              with engine.connect() as c: c.execute(text('SELECT 1')); ok=True; break
+            except Exception: time.sleep(5)
+          assert ok, '数据库连接超时'\" &&
+        echo '[worker] 启动独立 Worker（consumer=docker-worker-1）...' &&
+        exec python -m app.tasks.worker
+      "
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      minio:
+        condition: service_healthy

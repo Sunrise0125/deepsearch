@@ -1,0 +1,202 @@
+[
+  {
+    "query_id": "Q001",
+    "raw_query": "retrieval-augmented generation survey",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2312.10997",
+      "10.48550/arXiv.2005.11401",
+      "10.48550/arXiv.2002.08909"
+    ],
+    "category": "survey"
+  },
+  {
+    "query_id": "Q002",
+    "raw_query": "graph neural networks survey",
+    "ground_truth_ids": [
+      "10.1109/TNNLS.2020.2978386",
+      "10.1016/j.aiopen.2021.01.001",
+      "10.48550/arXiv.1709.05584"
+    ],
+    "category": "survey"
+  },
+  {
+    "query_id": "Q003",
+    "raw_query": "federated learning survey",
+    "ground_truth_ids": [
+      "10.48550/arXiv.1912.04977",
+      "10.48550/arXiv.1908.07873",
+      "10.48550/arXiv.1902.04885"
+    ],
+    "category": "survey"
+  },
+  {
+    "query_id": "Q004",
+    "raw_query": "diffusion models survey",
+    "ground_truth_ids": [
+      "10.1145/3626235",
+      "10.48550/arXiv.2006.11239",
+      "10.1109/CVPR52688.2022.01042"
+    ],
+    "category": "survey"
+  },
+  {
+    "query_id": "Q005",
+    "raw_query": "LLM reasoning with chain-of-thought",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2201.11903",
+      "10.48550/arXiv.2205.11916",
+      "10.48550/arXiv.2203.11171"
+    ],
+    "category": "latest"
+  },
+  {
+    "query_id": "Q006",
+    "raw_query": "tool use large language models",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2302.04761",
+      "10.48550/arXiv.2210.03629",
+      "10.48550/arXiv.2305.15334"
+    ],
+    "category": "latest"
+  },
+  {
+    "query_id": "Q007",
+    "raw_query": "direct preference optimization for LLM alignment",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2305.18290",
+      "10.48550/arXiv.2310.12036",
+      "10.48550/arXiv.2403.07691"
+    ],
+    "category": "latest"
+  },
+  {
+    "query_id": "Q008",
+    "raw_query": "AI agents planning and tool use with LLMs",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2210.03629",
+      "10.48550/arXiv.2307.16789",
+      "10.48550/arXiv.2308.08155"
+    ],
+    "category": "latest"
+  },
+  {
+    "query_id": "Q009",
+    "raw_query": "biomedical knowledge graphs for drug repurposing",
+    "ground_truth_ids": [
+      "10.7554/eLife.26726",
+      "10.1016/j.jbi.2022.104133",
+      "10.1038/s41467-023-39301-y"
+    ],
+    "category": "niche"
+  },
+  {
+    "query_id": "Q010",
+    "raw_query": "graph neural networks for traffic forecasting",
+    "ground_truth_ids": [
+      "10.48550/arXiv.1707.01926",
+      "10.48550/arXiv.1709.04875",
+      "10.24963/ijcai.2019/264"
+    ],
+    "category": "niche"
+  },
+  {
+    "query_id": "Q011",
+    "raw_query": "transformers for 3D medical image segmentation",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2102.04306",
+      "10.48550/arXiv.2103.10504",
+      "10.48550/arXiv.2201.01266"
+    ],
+    "category": "niche"
+  },
+  {
+    "query_id": "Q012",
+    "raw_query": "multivariate time series anomaly detection with transformers",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2110.02642",
+      "10.48550/arXiv.2201.07284",
+      "10.1609/aaai.v35i5.16523"
+    ],
+    "category": "niche"
+  },
+  {
+    "query_id": "Q013",
+    "raw_query": "how to reduce hallucination in LLM",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2303.08896",
+      "10.48550/arXiv.2305.14251",
+      "10.48550/arXiv.2005.11401"
+    ],
+    "category": "ambiguous"
+  },
+  {
+    "query_id": "Q014",
+    "raw_query": "how to make language models use external tools",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2302.04761",
+      "10.48550/arXiv.2210.03629",
+      "10.48550/arXiv.2205.00445"
+    ],
+    "category": "ambiguous"
+  },
+  {
+    "query_id": "Q015",
+    "raw_query": "how to improve retrieval for open-domain question answering",
+    "ground_truth_ids": [
+      "10.18653/v1/2020.emnlp-main.550",
+      "10.48550/arXiv.2004.12832",
+      "10.48550/arXiv.2002.08909"
+    ],
+    "category": "ambiguous"
+  },
+  {
+    "query_id": "Q016",
+    "raw_query": "how to align large language models with human preferences",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2203.02155",
+      "10.48550/arXiv.2305.18290",
+      "10.48550/arXiv.2009.01325"
+    ],
+    "category": "ambiguous"
+  },
+  {
+    "query_id": "Q017",
+    "raw_query": "contrastive learning for sentence embedding in low-resource multilingual settings",
+    "ground_truth_ids": [
+      "10.18653/v1/2021.emnlp-main.552",
+      "10.18653/v1/D19-1410",
+      "10.18653/v1/2022.acl-long.62"
+    ],
+    "category": "over_specific"
+  },
+  {
+    "query_id": "Q018",
+    "raw_query": "parameter-efficient fine-tuning large language models in low-resource settings",
+    "ground_truth_ids": [
+      "10.18653/v1/2021.acl-long.353",
+      "10.48550/arXiv.2106.09685",
+      "10.48550/arXiv.2305.14314"
+    ],
+    "category": "over_specific"
+  },
+  {
+    "query_id": "Q019",
+    "raw_query": "retrieval-augmented code completion from software repositories",
+    "ground_truth_ids": [
+      "10.18653/v1/2022.acl-long.431",
+      "10.18653/v1/2023.emnlp-main.151",
+      "10.48550/arXiv.2306.10998"
+    ],
+    "category": "over_specific"
+  },
+  {
+    "query_id": "Q020",
+    "raw_query": "zero-shot image classification with vision-language contrastive pretraining",
+    "ground_truth_ids": [
+      "10.48550/arXiv.2103.00020",
+      "10.48550/arXiv.2102.05918",
+      "10.48550/arXiv.2111.07991"
+    ],
+    "category": "over_specific"
+  }
+]
